@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Подарунок</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:minmax(0,1fr);align-content:center;justify-items:center;gap:22px;padding:24px;background:#1a0d14;color:#fff3ea;font:18px/1.4 "Trebuchet MS",system-ui,sans-serif;text-align:center}
+svg{width:min(44vw,190px);height:auto}
+h1{font:400 clamp(28px,7vw,40px)/1.1 Georgia,serif;margin:0}
+form{display:grid;gap:12px;width:min(86vw,380px)}
+input,button{font:inherit;min-height:52px;border-radius:12px;border:2px solid #f0506e;padding:8px 16px;width:100%}
+input{background:#2b1721;color:#fff;text-align:center}
+button{background:#f0506e;color:#fff;cursor:pointer}button:disabled{opacity:.6}
+:focus-visible{outline:3px solid #ffd35c;outline-offset:2px}
+p{margin:0;min-height:1.4em;color:#ffc2cd}
+</style>
+</head>
+<body>
+<svg viewBox="0 0 200 190" aria-hidden="true"><rect x="28" y="84" width="144" height="98" rx="8" fill="#e0435c"/><path d="M118 84H164Q172 84 172 92V174Q172 182 164 182H118Z" fill="#b52c47"/><rect x="16" y="58" width="168" height="34" rx="8" fill="#f0607a"/><path d="M84 58H116V182H84Z" fill="#ffd35c"/><path d="M100 58Q50 58 48 32Q48 10 70 14Q92 20 100 58Q108 20 130 14Q152 10 152 32Q150 58 100 58Z" fill="none" stroke="#ffd35c" stroke-width="13" stroke-linejoin="round"/></svg>
+<h1>Тут подарунок для однієї людини</h1>
+<form id="f"><input id="k" type="text" aria-label="Пароль" placeholder="пароль" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" required><button id="b">Відкрити</button><p id="m" role="status"></p></form>
+<script>
+{
+const $=i=>document.getElementById(i),say=t=>$('m').textContent=t;
+const norm=s=>s.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+let data;const get=()=>data||(data=fetch('gift.bin').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>{data=null;throw new Error('net')}));
+get().catch(()=>{});
+$('f').onsubmit=async e=>{e.preventDefault();$('b').disabled=true;say('Відкриваю…');
+ try{if(!window.crypto||!crypto.subtle)throw new Error('https');
+  const b=await get(),raw=await crypto.subtle.importKey('raw',new TextEncoder().encode(norm($('k').value)),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:b.slice(0,16),iterations:1000000},raw,{name:'AES-GCM',length:256},false,['decrypt']);
+  const d=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(16,28)},key,b.slice(28));
+  const n=new DataView(d).getUint32(0),list=JSON.parse(new TextDecoder().decode(d.slice(4,4+n)));let o=4+n,html='';const media={};
+  for(const[name,type,len]of list){const part=d.slice(o,o+len);o+=len;if(name==='index.html')html=new TextDecoder().decode(part);else media[name]=URL.createObjectURL(new Blob([part],{type}))}
+  html=html.replace('</title>',()=>'</title><meta name="robots" content="noindex"><script>window.MEDIA='+JSON.stringify(media)+'<\/script>');
+  document.open();document.write(html);document.close();
+ }catch(x){say(x.message==='net'?'Не вдалося завантажити. Перевір інтернет і спробуй ще.':x.message==='https'?'Відкрий сторінку через https.':'Пароль не підходить. Спробуй ще раз.');$('b').disabled=false}};
+}
+</script>
+</body>
+</html>
