@@ -39,6 +39,9 @@ $('f').onsubmit=async e=>{e.preventDefault();$('b').disabled=true;say('Відк�
   html=html.replace('</title>',()=>'</title><meta name="robots" content="noindex"><script>window.MEDIA='+JSON.stringify(media)+'<\/script>');
   document.open();document.write(html);document.close();
  }catch(x){say(x.message==='net'?'Не вдалося завантажити. Перевір інтернет і спробуй ще.':x.message==='https'?'Відкрий сторінку через https.':'Пароль не підходить. Спробуй ще раз.');$('b').disabled=false}};
+/* посилання з QR-коду: пароль стоїть після #, на сервер ця частина не надсилається */
+const h=location.hash.match(/^#p=([\w-]+)$/);
+if(h){history.replaceState(null,'',location.pathname);try{$('k').value=new TextDecoder().decode(Uint8Array.from(atob(h[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));$('f').requestSubmit()}catch{}}
 }
 </script>
 </body>

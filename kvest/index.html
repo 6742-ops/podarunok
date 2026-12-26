@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Квест</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:minmax(0,1fr);align-content:center;justify-items:center;gap:22px;padding:24px;background:#1a0d14;color:#fff3ea;font:18px/1.4 "Trebuchet MS",system-ui,sans-serif;text-align:center}
+svg{width:min(44vw,190px);height:auto}
+h1{font:400 clamp(28px,7vw,40px)/1.1 Georgia,serif;margin:0}
+form{display:grid;gap:12px;width:min(86vw,380px)}
+input,button{font:inherit;min-height:52px;border-radius:12px;border:2px solid #f0506e;padding:8px 16px;width:100%}
+input{background:#2b1721;color:#fff;text-align:center}
+button{background:#f0506e;color:#fff;cursor:pointer}button:disabled{opacity:.6}
+:focus-visible{outline:3px solid #ffd35c;outline-offset:2px}
+p{margin:0;min-height:1.4em;color:#ffc2cd}
+</style>
+</head>
+<body>
+<svg viewBox="0 0 200 190" aria-hidden="true"><rect x="28" y="84" width="144" height="98" rx="8" fill="#e0435c"/><path d="M118 84H164Q172 84 172 92V174Q172 182 164 182H118Z" fill="#b52c47"/><rect x="16" y="58" width="168" height="34" rx="8" fill="#f0607a"/><path d="M84 58H116V182H84Z" fill="#ffd35c"/><path d="M100 58Q50 58 48 32Q48 10 70 14Q92 20 100 58Q108 20 130 14Q152 10 152 32Q150 58 100 58Z" fill="none" stroke="#ffd35c" stroke-width="13" stroke-linejoin="round"/></svg>
+<h1>Секретний квест</h1>
+<p id="m" role="status">Відкриваю…</p>
+<script>
+{
+const say=t=>document.getElementById('m').textContent=t,k=location.hash.match(/^#([\w-]{22})(\.|$)/);
+addEventListener('hashchange',()=>location.reload());
+if(!k)say('Відкрий квест за повним посиланням, яке тобі надіслали.');
+else(async()=>{let b;try{const r=await fetch('q.bin');if(!r.ok)throw 0;b=await r.arrayBuffer()}catch{return say('Не вдалося завантажити. Перевір інтернет і онови сторінку.')}
+ try{const raw=Uint8Array.from(atob(k[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+  const d=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12)),n=new DataView(d).getUint32(0),list=JSON.parse(new TextDecoder().decode(d.slice(4,4+n)));let o=4+n,html='';const media={};
+  for(const[name,type,len]of list){const p=d.slice(o,o+len);o+=len;if(name==='index.html')html=new TextDecoder().decode(p);else media[name]=URL.createObjectURL(new Blob([p],{type}))}
+  html=html.replace('</title>',()=>'</title><script>window.MEDIA='+JSON.stringify(media)+'<\/script>');document.open();document.write(html);document.close()
+ }catch{say('Посилання неповне. Скопіюй його ще раз цілком.')}})();
+}
+</script>
+</body>
+</html>
